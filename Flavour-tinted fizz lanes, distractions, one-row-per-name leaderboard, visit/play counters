@@ -39,6 +39,7 @@ ol.lb li{display:flex;gap:10px;padding:7px 4px;border-bottom:1px solid #2a2a2a}
 ol.lb li span:first-child{width:26px;color:var(--red);font-weight:700}
 ol.lb li span:nth-child(2){flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 ol.lb li span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+ol.lb li small{color:var(--mute);font-weight:400;font-size:12px;margin-left:6px}
 ol.lb li.me{background:#2a0b0a}
 .note{font-size:13px;color:var(--mute)}
 @media (max-height:700px){.logo{width:84px;height:84px}.ov{gap:10px;padding:16px}.how{font-size:14px}h1{font-size:44px}}
@@ -56,12 +57,14 @@ ol.lb li.me{background:#2a0b0a}
     <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="ByteVectors flame mascot"><circle cx="50" cy="50" r="50" fill="#F42723"/><path d="M60.4 6.9 L58.3 6.9 L56.0 7.6 L53.9 9.5 L52.7 9.9 L50.7 12.0 L48.1 16.0 L44.9 23.1 L42.2 28.0 L40.8 29.5 L38.2 29.2 L37.0 28.3 L36.6 27.4 L36.6 25.9 L38.6 20.3 L38.6 19.1 L38.3 18.6 L34.8 18.7 L32.4 19.6 L30.4 21.0 L27.4 24.5 L23.5 31.2 L19.3 41.1 L18.2 44.5 L17.0 54.2 L16.8 62.5 L17.8 69.6 L18.8 73.4 L19.8 76.0 L21.8 78.5 L26.8 82.1 L28.9 86.9 L30.7 88.9 L33.6 89.8 L37.6 89.7 L39.7 90.1 L45.5 93.3 L46.9 93.1 L50.5 91.1 L52.2 90.5 L54.5 90.4 L58.6 91.0 L61.6 91.0 L63.3 90.5 L64.3 90.5 L64.7 89.1 L65.6 88.6 L65.7 87.8 L66.8 86.1 L74.5 78.7 L76.4 76.4 L79.6 69.6 L81.8 61.8 L82.6 54.8 L82.9 48.9 L82.5 46.6 L83.0 45.4 L83.0 41.1 L81.7 29.2 L80.5 23.9 L79.5 22.1 L77.6 20.2 L76.1 19.5 L73.9 19.4 L73.2 20.4 L72.2 26.5 L70.8 31.5 L68.5 33.9 L67.0 34.5 L65.2 34.3 L63.3 33.3 L60.4 29.4 L59.9 26.4 L60.7 17.3 L61.9 10.3 L61.6 8.1 L61.2 7.3Z" fill="#fff"/><path d="M27.3 59.3 L28.8 58.7 L30.8 59.0 L32.6 60.1 L34.8 62.7 L36.3 66.3 L36.6 68.5 L36.4 71.1 L35.4 72.6 L33.9 73.1 L31.6 72.6 L30.5 71.6 L28.4 68.5 L25.5 66.1 L25.0 64.7 L25.3 62.2 L26.1 60.5Z M66.4 55.1 L67.6 56.5 L68.3 58.3 L68.1 60.9 L66.5 63.3 L60.4 66.7 L54.7 72.6 L53.2 73.6 L51.5 73.8 L50.6 73.5 L48.5 72.0 L47.3 70.2 L46.5 68.4 L46.1 66.8 L46.2 64.4 L47.8 60.4 L50.9 56.5 L54.7 54.1 L58.0 53.1 L61.8 53.2 L63.8 53.7Z" fill="#F42723"/></svg>
     <h1>BYTE <b>BITES</b></h1>
     <div class="sub">DONUT RUSH · HOW FAR CAN YOU GO?</div>
+    <div class="note stats" id="counts">&nbsp;</div>
     <ol class="how">
       <li>Tap the <b>lane</b> when the <b>ordered</b> donut hits the gate.</li>
       <li>Each grab scores <b style="color:#35A7FF">CHIPS</b> × <b style="color:#F42723">MULT</b>. Every grab in a row adds <b>+1 MULT</b>.</li>
       <li>Every 10 in a row: <b style="color:#FFD23F">×1.5</b>. <b style="color:#FFD23F">Gold</b> donut: <b style="color:#FFD23F">×2</b>. <b>Coffee</b>: +3 MULT and slow-mo.</li>
       <li>A wrong grab resets your MULT. <b>3 lives</b>: burnt donuts and missed orders cost one.</li>
       <li>It gets <b>harder every 5 seconds</b>. No timer, play till you drop.</li>
+      <li>Stay focused: <b>ghosts, steam</b> and <b>shape-shifting</b> donuts will try to trick you.</li>
     </ol>
     <button id="play">PLAY</button>
     <button class="ghost" id="showLb">LEADERBOARD</button>
@@ -104,20 +107,37 @@ const loadLocal = () => { try { return JSON.parse(localStorage.getItem(LKEY)) ||
 const LB = {
   async top() {
     if (online) {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?select=name,score&order=score.desc,created_at.asc&limit=10`, {headers: hdr});
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?select=name,score,plays&order=score.desc,updated_at.asc&limit=10`, {headers: hdr});
       if (!r.ok) throw new Error('lb ' + r.status);
       return r.json();
     }
     return loadLocal().sort((a, b) => b.score - a.score).slice(0, 10);
   },
+  // one row per name: keeps the best score and counts games
   async add(name, score) {
     if (online) {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}`, {method: 'POST', headers: {...hdr, Prefer: 'return=minimal'}, body: JSON.stringify({name, score})});
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_donut_score`, {method: 'POST', headers: hdr, body: JSON.stringify({p_name: name, p_score: score})});
       if (!r.ok) throw new Error('save ' + r.status);
-      return;
+      const row = (await r.json())[0] || {};
+      return {best: row.out_best, plays: row.out_plays};
     }
-    const l = loadLocal(); l.push({name, score});
+    const l = loadLocal(), me = l.find(x => x.name === name);
+    if (me) { me.score = Math.max(me.score, score); me.plays = (me.plays || 1) + 1; } else l.push({name, score, plays: 1});
     try { localStorage.setItem(LKEY, JSON.stringify(l.sort((a, b) => b.score - a.score).slice(0, 50))); } catch (e) {}
+    const m = l.find(x => x.name === name); return {best: m.score, plays: m.plays};
+  },
+  // site counters: kind = 'visit' | 'play' | 'read'
+  async hit(kind) {
+    if (online) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/donut_hit`, {method: 'POST', headers: hdr, body: JSON.stringify({kind})});
+      if (!r.ok) throw new Error('hit ' + r.status);
+      const row = (await r.json())[0] || {};
+      return {visits: row.out_visits, plays: row.out_plays};
+    }
+    let c = {visits: 0, plays: 0}; try { c = JSON.parse(localStorage.getItem('bb-counts')) || c; } catch (e) {}
+    if (kind === 'visit') c.visits++; if (kind === 'play') c.plays++;
+    try { localStorage.setItem('bb-counts', JSON.stringify(c)); } catch (e) {}
+    return c;
   }
 };
 
@@ -134,6 +154,11 @@ const FLAV = {
   vanilla: {name: 'VANILLA', icing: '#FFFFFF'},
 };
 const NORMAL = Object.keys(FLAV);
+const TINT = {pink: '255,79,154', choco: '196,128,80', vanilla: '255,228,160'};   // brighter versions for the map
+const GHOST = new Path2D(document.querySelector('.logo path:nth-of-type(1)').getAttribute('d'));
+const GHOST_EYES = new Path2D(document.querySelector('.logo path:nth-of-type(2)').getAttribute('d'));
+const bubbles = Array.from({length: 46}, () => ({x: Math.random() * 360, y: 128 + Math.random() * 476, r: 1.5 + Math.random() * 3.5, v: 25 + Math.random() * 55, ph: Math.random() * 6}));
+let fizzT = 0, fizzBoost = 0;
 const $ = id => document.getElementById(id);
 const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
@@ -176,7 +201,8 @@ function newGame() {
   ZONE = 34;
   return {t: 0, score: 0, combo: 0, maxCombo: 0, good: 0, bad: 0, donuts: [], fx: [], spawnIn: 0.6,
     target: 'pink', sinceOrder: 0, orderT: 0, slow: 0, shake: 0, count: 3, flash: 0, lvl: 1, lvlFlash: 0, lives: 3, hurt: 0,
-    mult: 1, xmult: 1, chips: 0, shown: 0, bestHand: 0, chipPop: 0, multPop: 0, scorePop: 0, heat: 0, parts: [], streakX: 0};
+    mult: 1, xmult: 1, chips: 0, shown: 0, bestHand: 0, chipPop: 0, multPop: 0, scorePop: 0, heat: 0, parts: [], streakX: 0,
+    ghosts: [], clouds: [], ghostIn: 6, cloudIn: 8, glitch: 0, glitchIn: 7, dark: 0, darkIn: 9};
 }
 function pickTarget(prev) { const o = NORMAL.filter(k => k !== prev); return o[Math.floor(Math.random() * o.length)]; }
 function spawn() {
@@ -190,7 +216,10 @@ function spawn() {
   else type = NORMAL[Math.floor(Math.random() * 3)];
   const lanes = [0, 1, 2].filter(l => !S.donuts.some(d => d.lane === l && d.y < 210));
   if (!lanes.length) return;
-  S.donuts.push({lane: lanes[Math.floor(Math.random() * lanes.length)], y: 150, type, seed: Math.random() * 6, v: 1 + (Math.random() * 2 - 1) * d.decoys});
+  const don = {lane: lanes[Math.floor(Math.random() * lanes.length)], y: 150, type, seed: Math.random() * 6, v: 1 + (Math.random() * 2 - 1) * d.decoys};
+  // distraction: from level 8 some donuts change flavour on the way down
+  if (S.lvl >= 8 && NORMAL.includes(type) && Math.random() < Math.min(0.3, 0.1 + 0.015 * (S.lvl - 8))) { const o = NORMAL.filter(k => k !== type); don.shiftAt = 300 + Math.random() * 160; don.shiftTo = o[Math.floor(Math.random() * o.length)]; }
+  S.donuts.push(don);
 }
 function pop(text, x, y, col, size = 1, big = false) { S.fx.push({text, x, y, col, size, big, life: big ? 1.1 : 0.9, max: big ? 1.1 : 0.9, rot: (Math.random() - 0.5) * 0.25}); }
 function breakCombo(x, y) {
@@ -251,7 +280,7 @@ function loseLife(x, y) {
   pop(S.lives > 0 ? '−1 LIFE' : 'NO LIVES', x, y, '#FF4D4D'); beep(70, 0.35, 'sawtooth', 0.07);
   if (S.lives <= 0) end();
 }
-function newOrder() { S.target = pickTarget(S.target); S.sinceOrder = 0; S.orderT = 0; S.flash = 0.6; beep(520, 0.06); beep(780, 0.08); }
+function newOrder() { fizzBoost = 1; S.target = pickTarget(S.target); S.sinceOrder = 0; S.orderT = 0; S.flash = 0.6; beep(520, 0.06); beep(780, 0.08); }
 
 function update(dt) {
   if (state === 'countdown') { S.count -= dt; if (S.count <= 0) { state = 'play'; beep(1046, 0.15); } return; }
@@ -267,8 +296,21 @@ function update(dt) {
   const sp = dif.speed * (S.slow > 0 ? 0.5 : 1);
   S.spawnIn -= dt * (S.slow > 0 ? 0.5 : 1);
   if (S.spawnIn <= 0) { spawn(); S.spawnIn = dif.every; }
+  // ---- distractions ----
+  const tl = S.slow > 0 ? 0.5 : 1;
+  if (S.lvl >= 3 && (S.ghostIn -= dt) <= 0) { const l = Math.random() < 0.5; S.ghosts.push({x: l ? -60 : W + 60, y: 220 + Math.random() * 260, vx: (l ? 1 : -1) * (60 + Math.random() * 50), ph: Math.random() * 6, s: 0.55 + Math.random() * 0.35}); S.ghostIn = Math.max(2.5, 8 - S.lvl * 0.25) + Math.random() * 3; }
+  if (S.lvl >= 6 && (S.cloudIn -= dt) <= 0) { const l = Math.random() < 0.5; S.clouds.push({x: l ? -110 : W + 110, y: 300 + Math.random() * 200, vx: (l ? 1 : -1) * (35 + Math.random() * 35), puffs: Array.from({length: 6}, (_, i) => ({dx: (i - 2.5) * 26 + Math.random() * 10, dy: (Math.random() - 0.5) * 24, r: 26 + Math.random() * 18}))}); S.cloudIn = Math.max(3, 10 - S.lvl * 0.3) + Math.random() * 3; }
+  if (S.lvl >= 10 && (S.glitchIn -= dt) <= 0) { S.glitch = 0.45; S.glitchIn = 5 + Math.random() * 5; beep(1800, 0.04, 'square', 0.02); }
+  if (S.lvl >= 12 && (S.darkIn -= dt) <= 0) { S.dark = 0.5; S.darkIn = 6 + Math.random() * 6; }
+  S.glitch = Math.max(0, S.glitch - dt); S.dark = Math.max(0, S.dark - dt);
+  for (const g of S.ghosts) { g.x += g.vx * dt * tl; g.ph += dt * 3; }
+  S.ghosts = S.ghosts.filter(g => g.x > -90 && g.x < W + 90);
+  for (const c of S.clouds) c.x += c.vx * dt * tl;
+  S.clouds = S.clouds.filter(c => c.x > -160 && c.x < W + 160);
   for (const d of S.donuts) {
     d.y += sp * (d.v || 1) * dt;
+    if (d.shiftTo && !d.done && d.y >= d.shiftAt) { d.type = d.shiftTo; d.shiftTo = null; d.shifted = 0.4; burst(LANE_X[d.lane], d.y, '#FFFFFF', 10); beep(1200, 0.05, 'triangle', 0.03); }
+    if (d.shifted) d.shifted = Math.max(0, d.shifted - dt);
     if (!d.done && d.y > GATE + ZONE + 4 && !d.passed) { d.passed = true; if (d.type === S.target) { pop('MISSED ORDER', LANE_X[d.lane], GATE + 46, '#AAAAAA'); breakCombo(LANE_X[d.lane], GATE + 40); loseLife(LANE_X[d.lane], GATE + 16); if (state !== 'play') return; } }
   }
   S.donuts = S.donuts.filter(d => d.y < 680 && !d.done);
@@ -334,17 +376,31 @@ function draw(now) {
   cx.save();
   if (S && S.shake > 0) cx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
   cx.fillStyle = '#111'; cx.fillRect(0, 0, W, H);
-  // lanes (the ramp)
+  // lanes (the ramp), tinted with the ordered flavour so the target is easy to read
   for (let l = 0; l < 3; l++) {
     cx.fillStyle = l % 2 ? '#1C1C1C' : '#181818'; cx.fillRect(l * 120, 128, 120, 476);
   }
+  const tc = TINT[S ? S.target : 'pink'], pulse = 0.5 + 0.5 * Math.sin(fizzT * 3);
+  const lg = cx.createLinearGradient(0, 128, 0, 604);
+  lg.addColorStop(0, `rgba(${tc},${0.05 + fizzBoost * 0.25})`); lg.addColorStop(0.75, `rgba(${tc},${0.16 + 0.05 * pulse + fizzBoost * 0.25})`); lg.addColorStop(1, `rgba(${tc},${0.26 + fizzBoost * 0.3})`);
+  cx.fillStyle = lg; cx.fillRect(0, 128, W, 476);
+  for (const b of bubbles) { cx.fillStyle = `rgba(${tc},${0.25 + 0.2 * Math.sin(b.ph) + fizzBoost * 0.3})`; cx.beginPath(); cx.arc(b.x + Math.sin(b.ph) * 3, b.y, b.r, 0, 7); cx.fill(); }
   cx.fillStyle = '#C9A26A'; for (const x of [120, 240]) cx.fillRect(x - 2, 128, 4, 476);
   // gate zone
   cx.fillStyle = 'rgba(244,39,35,0.14)'; cx.fillRect(0, GATE - ZONE, W, ZONE * 2);
   cx.fillStyle = '#F42723'; cx.fillRect(0, GATE - 2, W, 4);
   cx.font = '600 10px Jost, sans-serif'; cx.fillStyle = '#F42723'; cx.textAlign = 'left'; cx.fillText('GATE', 6, GATE - ZONE - 4);
   if (S) {
-    for (const d of S.donuts) donut(LANE_X[d.lane], d.y, d.type, 1, d.seed);
+    for (const d of S.donuts) {
+      if (d.type === S.target) { cx.save(); cx.shadowColor = `rgba(${TINT[d.type]},0.9)`; cx.shadowBlur = 18; cx.fillStyle = `rgba(${TINT[d.type]},0.35)`; cx.beginPath(); cx.ellipse(LANE_X[d.lane], d.y + 2, 46, 31, 0, 0, 7); cx.fill(); cx.restore(); }
+      donut(LANE_X[d.lane], d.y, d.type, 1 + (d.shifted || 0) * 0.5, d.seed);
+    }
+    // distractions drawn over the donuts
+    for (const g of S.ghosts) {
+      cx.save(); cx.globalAlpha = 0.6; cx.translate(g.x, g.y + Math.sin(g.ph) * 12); cx.scale(g.s * (g.vx < 0 ? -1 : 1), g.s); cx.translate(-50, -50); cx.rotate(Math.sin(g.ph * 0.7) * 0.08);
+      cx.fillStyle = '#FFFFFF'; cx.fill(GHOST); cx.fillStyle = '#F42723'; cx.fill(GHOST_EYES); cx.restore();
+    }
+    for (const c of S.clouds) { cx.fillStyle = 'rgba(225,225,225,0.55)'; for (const q of c.puffs) { cx.beginPath(); cx.arc(c.x + q.dx, c.y + q.dy, q.r, 0, 7); cx.fill(); } }
     if (S.slow > 0) { cx.fillStyle = 'rgba(53,208,232,0.08)'; cx.fillRect(0, 128, W, 476); }
     for (const q of S.parts) { cx.globalAlpha = Math.min(1, q.life * 2); cx.fillStyle = q.col; cx.fillRect(q.x - 2, q.y - 2, 4, 4); }
     for (const f of S.fx) {
@@ -362,7 +418,13 @@ function draw(now) {
   const tg = S ? S.target : 'pink';
   donut(52, 104, tg, 0.42);
   cx.fillStyle = '#FFFFFF'; if (S && S.flash > 0 && Math.floor(S.flash * 10) % 2) cx.fillStyle = '#F42723';
-  cx.font = '400 30px Anton, Impact, sans-serif'; cx.fillText(FLAV[tg].name, 80, 108);
+  cx.font = '400 30px Anton, Impact, sans-serif';
+  if (S && S.glitch > 0 && Math.random() < 0.7) {
+    const junk = Array.from(FLAV[tg].name, ch => Math.random() < 0.5 ? '#@%&?!'[Math.floor(Math.random() * 6)] : ch).join(''), jx = (Math.random() - 0.5) * 10;
+    cx.fillStyle = 'rgba(53,208,232,0.8)'; cx.fillText(junk, 80 + jx - 3, 108); cx.fillStyle = 'rgba(255,230,0,0.8)'; cx.fillText(junk, 80 + jx + 3, 108);
+    cx.fillStyle = '#FFFFFF'; cx.fillText(junk, 80 + jx, 108);
+    cx.fillStyle = 'rgba(0,0,0,0.35)'; for (let y = 68; y < 124; y += 4) cx.fillRect(0, y, W, 1);
+  } else cx.fillText(FLAV[tg].name, 80, 108);
   cx.textAlign = 'right'; cx.fillStyle = '#0B0B0B'; cx.font = '600 10px Jost, sans-serif'; cx.fillText('LEVEL', W - 62, 84);
   cx.font = '400 28px Anton, Impact, sans-serif'; cx.fillText(S ? S.lvl : 1, W - 62, 112);
   // HUD
@@ -374,6 +436,7 @@ function draw(now) {
   drawBox(290, 'MULT', S ? fmt(S.mult) : '1', '#E53935', S ? S.multPop : 0, S && S.xmult > 1 ? '×' + (Math.round(S.xmult * 100) / 100) : '');
   const lives = S ? S.lives : 3;
   for (let i = 0; i < 3; i++) heart(62 + i * 17, 16, i < lives);
+  if (S && S.dark > 0 && Math.random() < 0.8) { cx.fillStyle = 'rgba(0,0,0,0.72)'; cx.fillRect(0, 128, W, 476); }
   if (S && S.hurt > 0) { cx.fillStyle = 'rgba(255,40,40,' + (S.hurt * 0.4).toFixed(2) + ')'; cx.fillRect(0, 0, W, H); }
   if (S && S.lvlFlash > 0 && state === 'play') {
     cx.globalAlpha = Math.min(1, S.lvlFlash * 1.5);
@@ -390,14 +453,18 @@ function draw(now) {
 }
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
-  if (!document.hidden) update(dt);
+  if (!document.hidden) { update(dt); fizzT += dt; fizzBoost = Math.max(0, fizzBoost - dt * 1.2);
+    const bs = (S && S.slow > 0 ? 0.5 : 1) * (1 + fizzBoost * 2);
+    for (const b of bubbles) { b.y -= b.v * dt * bs; b.ph += dt * 3; if (b.y < 128) { b.y = 604; b.x = Math.random() * W; } } }
   draw(now); requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
 // ---------- flow ----------
 function show(id) { for (const o of ['title', 'over', 'lbv']) $(o).hidden = o !== id; }
-function start() { S = newGame(); S.target = pickTarget(''); state = 'countdown'; show(null); beep(520, 0.1); }
+function showCounts(c) { if (c && c.visits != null) $('counts').innerHTML = `<b>${fmt(c.visits)}</b> ${c.visits == 1 ? 'visit' : 'visits'} · <b>${fmt(c.plays)}</b> ${c.plays == 1 ? 'game' : 'games'} played`; }
+(async () => { let k = 'read'; try { if (!sessionStorage.getItem('bb-visited')) { k = 'visit'; sessionStorage.setItem('bb-visited', '1'); } } catch (e) {} try { showCounts(await LB.hit(k)); } catch (e) {} })();
+function start() { LB.hit('play').then(showCounts).catch(() => {}); S = newGame(); S.target = pickTarget(''); state = 'countdown'; show(null); beep(520, 0.1); }
 function end() {
   state = 'over'; S.score = Math.floor(S.score);
   if (S.score > best) { best = S.score; try { localStorage.setItem('bb-best', best); } catch (e) {} }
@@ -418,7 +485,11 @@ async function showLb(meName, meScore) {
     rows.forEach((r, i) => {
       const li = document.createElement('li');
       if (!marked && r.name === meName && r.score === meScore) { li.className = 'me'; marked = true; }
-      for (const t of [i + 1, String(r.name), fmt(r.score)]) { const s = document.createElement('span'); s.textContent = t; li.appendChild(s); }
+      const a = document.createElement('span'); a.textContent = i + 1;
+      const b = document.createElement('span'); b.textContent = String(r.name);
+      const g = document.createElement('small'); g.textContent = (r.plays || 1) + ((r.plays || 1) === 1 ? ' game' : ' games'); b.appendChild(g);
+      const c = document.createElement('span'); c.textContent = fmt(r.score);
+      li.append(a, b, c);
       list.appendChild(li);
     });
   } catch (e) { list.textContent = 'Could not reach the leaderboard. Check your connection.'; }
@@ -434,7 +505,7 @@ $('nameForm').addEventListener('submit', async e => {
   if (!name) { $('name').focus(); return; }
   try { localStorage.setItem('bb-name', name); } catch (er) {}
   $('submit').disabled = true; $('submit').textContent = 'SAVING…';
-  try { await LB.add(name, S.score); showLb(name, S.score); }
+  try { const res = await LB.add(name, S.score); showLb(name, res && res.best != null ? res.best : S.score); }
   catch (er) { $('submit').disabled = false; $('submit').textContent = 'TRY AGAIN'; $('stats').textContent = 'Could not save. Check your connection and try again.'; }
 });
 // input: tap a lane, or keys
