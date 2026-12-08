@@ -159,6 +159,7 @@ const LB = {
 
 // ---------- canvas ----------
 let ZONE = 34;
+const DR = 30;   // donut half-height: how far a donut reaches above/below its centre
 const W = 360, H = 640, GATE = 552, LANE_X = [60, 180, 300];
 const cv = document.getElementById('c'), cx = cv.getContext('2d');
 function fit() { const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 3); cv.width = r.width * d; cv.height = r.height * d; cx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); }
@@ -266,7 +267,9 @@ function scoreHand(x, chips, label, col) {
 function hit(lane) {
   if (state !== 'play') return;
   let best = null;
-  for (const d of S.donuts) if (d.lane === lane && Math.abs(d.y - GATE) <= ZONE && !d.done && (!best || Math.abs(d.y - GATE) < Math.abs(best.y - GATE))) best = d;
+  // counts if ANY part of the donut (top edge y-30, bottom edge y+30) touches the red zone
+  const touching = d => d.y + DR >= GATE - ZONE && d.y - DR <= GATE + ZONE;
+  for (const d of S.donuts) if (d.lane === lane && touching(d) && !d.done && (!best || Math.abs(d.y - GATE) < Math.abs(best.y - GATE))) best = d;
   const x = LANE_X[lane];
   if (!best) { pop('MISS', x, GATE - 40, '#777', 0.7); beep(140, 0.05, 'sine', 0.03); return; }
   best.done = true;
@@ -334,7 +337,7 @@ function update(dt) {
     d.y += sp * (d.v || 1) * dt;
     if (d.shiftTo && !d.done && d.y >= d.shiftAt) { d.type = d.shiftTo; d.shiftTo = null; d.shifted = 0.4; burst(LANE_X[d.lane], d.y, '#FFFFFF', 10); beep(1200, 0.05, 'triangle', 0.03); }
     if (d.shifted) d.shifted = Math.max(0, d.shifted - dt);
-    if (!d.done && d.y > GATE + ZONE + 4 && !d.passed) { d.passed = true; if (d.type === S.target) { pop('MISSED ORDER', LANE_X[d.lane], GATE + 46, '#AAAAAA'); breakCombo(LANE_X[d.lane], GATE + 40); loseLife(LANE_X[d.lane], GATE + 16); if (state !== 'play') return; } }
+    if (!d.done && d.y - DR > GATE + ZONE && !d.passed) { d.passed = true; if (d.type === S.target) { pop('MISSED ORDER', LANE_X[d.lane], GATE + 46, '#AAAAAA'); breakCombo(LANE_X[d.lane], GATE + 40); loseLife(LANE_X[d.lane], GATE + 16); if (state !== 'play') return; } }
   }
   S.donuts = S.donuts.filter(d => d.y < 680 && !d.done);
   for (const f of S.fx) { f.life -= dt; f.y -= (f.big ? 26 : 40) * dt; }
