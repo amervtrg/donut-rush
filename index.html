@@ -32,6 +32,19 @@ button.ghost{background:transparent;border:2px solid #fff}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .how{font-size:15px;line-height:1.45;color:#ddd;max-width:300px;text-align:left;margin:0;padding-left:18px}
 .how b{color:#fff}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:min(310px,94%)}
+.steps li{display:flex;align-items:center;gap:12px;background:#171717;border:1px solid #262626;border-radius:12px;padding:9px 12px;text-align:left;font-size:15px;line-height:1.3;color:#ddd}
+.steps li b{color:#fff}
+.steps i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font:400 18px/30px Anton,sans-serif;font-style:normal;text-align:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:min(320px,96%)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 Jost,sans-serif;letter-spacing:.03em;padding:6px 10px;border-radius:999px;background:#171717;border:1px solid #262626;color:#fff}
+.chip .d{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#0B0B0B 0 22%,var(--c) 25% 68%,#E7A963 70%)}
+.chip .cup{width:12px;height:15px;background:linear-gradient(#fff 0 18%,#fff 18% 45%,#F07A2A 45% 70%,#fff 70%);clip-path:polygon(0 0,100% 0,82% 100%,18% 100%)}
+#mute{display:grid;place-items:center}
+#mute svg{width:22px;height:22px}
+#cab:has(.ov:not([hidden])) #mute{top:10px}
+.sub{letter-spacing:.1em}
+@media (max-height:700px){.steps{gap:6px}.steps li{padding:7px 10px;font-size:13.5px}.steps i{width:26px;height:26px;font-size:16px;line-height:26px}.chip{font-size:11px;padding:5px 8px}button,.btn{min-height:46px;padding:11px 22px;font-size:20px}h1{font-size:40px}.sub{font-size:12.5px}}
 .big{font:400 72px/1 Anton,sans-serif;color:#fff}
 input{font:600 18px Jost,sans-serif;width:min(260px,80%);min-height:48px;padding:10px 14px;border-radius:10px;border:2px solid #fff;background:#151515;color:#fff;text-align:center;text-transform:uppercase}
 ol.lb{list-style:none;margin:0;padding:0;width:min(300px,90%);font-size:16px}
@@ -42,7 +55,7 @@ ol.lb li span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
 ol.lb li small{color:var(--mute);font-weight:400;font-size:12px;margin-left:6px}
 ol.lb li.me{background:#2a0b0a}
 .note{font-size:13px;color:var(--mute)}
-@media (max-height:700px){.logo{width:84px;height:84px}.ov{gap:10px;padding:16px}.how{font-size:14px}h1{font-size:44px}}
+@media (max-height:700px){.logo{width:84px;height:84px}.ov{gap:10px;padding:16px}.how,.steps li{font-size:14px}h1{font-size:44px}}
 @media (max-height:700px){.logo{display:none}}
 .stats b{color:#fff}
 #mute{position:absolute;top:calc(73/640*100%);right:8px;width:44px;height:44px;min-height:0;padding:0;border-radius:22px;background:rgba(255,255,255,.08);font:600 13px Jost;z-index:2}
@@ -51,21 +64,24 @@ ol.lb li.me{background:#2a0b0a}
 <body>
 <div id="wrap"><div id="cab">
   <canvas id="c" aria-label="Donut Rush game board"></canvas>
-  <button id="mute" aria-label="Sound on or off">SND</button>
+  <button id="mute" aria-label="Sound on"></button>
 
   <div class="ov" id="title">
     <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="ByteVectors flame mascot"><circle cx="50" cy="50" r="50" fill="#F42723"/><path d="M60.4 6.9 L58.3 6.9 L56.0 7.6 L53.9 9.5 L52.7 9.9 L50.7 12.0 L48.1 16.0 L44.9 23.1 L42.2 28.0 L40.8 29.5 L38.2 29.2 L37.0 28.3 L36.6 27.4 L36.6 25.9 L38.6 20.3 L38.6 19.1 L38.3 18.6 L34.8 18.7 L32.4 19.6 L30.4 21.0 L27.4 24.5 L23.5 31.2 L19.3 41.1 L18.2 44.5 L17.0 54.2 L16.8 62.5 L17.8 69.6 L18.8 73.4 L19.8 76.0 L21.8 78.5 L26.8 82.1 L28.9 86.9 L30.7 88.9 L33.6 89.8 L37.6 89.7 L39.7 90.1 L45.5 93.3 L46.9 93.1 L50.5 91.1 L52.2 90.5 L54.5 90.4 L58.6 91.0 L61.6 91.0 L63.3 90.5 L64.3 90.5 L64.7 89.1 L65.6 88.6 L65.7 87.8 L66.8 86.1 L74.5 78.7 L76.4 76.4 L79.6 69.6 L81.8 61.8 L82.6 54.8 L82.9 48.9 L82.5 46.6 L83.0 45.4 L83.0 41.1 L81.7 29.2 L80.5 23.9 L79.5 22.1 L77.6 20.2 L76.1 19.5 L73.9 19.4 L73.2 20.4 L72.2 26.5 L70.8 31.5 L68.5 33.9 L67.0 34.5 L65.2 34.3 L63.3 33.3 L60.4 29.4 L59.9 26.4 L60.7 17.3 L61.9 10.3 L61.6 8.1 L61.2 7.3Z" fill="#fff"/><path d="M27.3 59.3 L28.8 58.7 L30.8 59.0 L32.6 60.1 L34.8 62.7 L36.3 66.3 L36.6 68.5 L36.4 71.1 L35.4 72.6 L33.9 73.1 L31.6 72.6 L30.5 71.6 L28.4 68.5 L25.5 66.1 L25.0 64.7 L25.3 62.2 L26.1 60.5Z M66.4 55.1 L67.6 56.5 L68.3 58.3 L68.1 60.9 L66.5 63.3 L60.4 66.7 L54.7 72.6 L53.2 73.6 L51.5 73.8 L50.6 73.5 L48.5 72.0 L47.3 70.2 L46.5 68.4 L46.1 66.8 L46.2 64.4 L47.8 60.4 L50.9 56.5 L54.7 54.1 L58.0 53.1 L61.8 53.2 L63.8 53.7Z" fill="#F42723"/></svg>
     <h1>BYTE <b>BITES</b></h1>
     <div class="sub">DONUT RUSH · HOW FAR CAN YOU GO?</div>
     <div class="note stats" id="counts">&nbsp;</div>
-    <ol class="how">
-      <li>Tap the <b>lane</b> when the <b>ordered</b> donut hits the gate.</li>
-      <li>Each grab scores <b style="color:#35A7FF">CHIPS</b> × <b style="color:#F42723">MULT</b>. Every grab in a row adds <b>+1 MULT</b>.</li>
-      <li>Every 10 in a row: <b style="color:#FFD23F">×1.5</b>. <b style="color:#FFD23F">Gold</b> donut: <b style="color:#FFD23F">×2</b>. <b>Coffee</b>: +3 MULT and slow-mo.</li>
-      <li>A wrong grab resets your MULT. <b>3 lives</b>: burnt donuts and missed orders cost one.</li>
-      <li>It gets <b>harder every 5 seconds</b>. No timer, play till you drop.</li>
-      <li>Stay focused: <b>ghosts, steam</b> and <b>shape-shifting</b> donuts will try to trick you.</li>
-    </ol>
+    <ul class="steps">
+      <li><i>1</i><span><b>TAP</b> the lane when the <b>ORDER</b> donut hits the red line</span></li>
+      <li><i>2</i><span>Keep a <b>streak</b> → <b>MULT</b> grows → huge score</span></li>
+      <li><i>3</i><span><b>3 lives</b>. Skip burnt donuts, don’t miss orders</span></li>
+    </ul>
+    <div class="chips">
+      <span class="chip" style="--c:#FFD23F"><b class="d"></b>GOLD ×2</span>
+      <span class="chip"><b class="cup"></b>COFFEE SLOW-MO</span>
+      <span class="chip" style="--c:#2B1A10"><b class="d"></b>BURNT −1♥</span>
+    </div>
+    <div class="note">Harder every 5 sec · long streaks shrink the field<span id="keysHint"><br>Keys: A S D or ← ↑ →</span></div>
     <button id="play">PLAY</button>
     <button class="ghost" id="showLb">LEADERBOARD</button>
     <div class="note">A ByteVectors game</div>
@@ -165,7 +181,12 @@ const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in windo
 // ---------- sound ----------
 let ac = null, muted = false;
 try { muted = localStorage.getItem('bb-muted') === '1'; } catch (e) {}
-$('mute').textContent = muted ? 'OFF' : 'SND';
+const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="#fff"/>';
+const ICON_ON = SPK + '<path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const ICON_OFF = SPK + '<path d="M16 9l6 6M22 9l-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+function setMuteIcon() { $('mute').innerHTML = muted ? ICON_OFF : ICON_ON; $('mute').setAttribute('aria-label', muted ? 'Sound off, tap to turn on' : 'Sound on, tap to mute'); }
+setMuteIcon();
+if (TOUCH) $('keysHint').remove();
 function beep(f, d = 0.08, type = 'square', v = 0.05) {
   if (muted) return;
   try {
@@ -180,7 +201,7 @@ function unlockAudio() { try { ac = ac || new (window.AudioContext || window.web
 window.addEventListener('pointerdown', unlockAudio, {passive: true});
 window.addEventListener('touchend', unlockAudio, {passive: true});
 const fmt = n => Math.floor(n).toLocaleString('en-US');
-$('mute').addEventListener('click', e => { e.stopPropagation(); muted = !muted; $('mute').textContent = muted ? 'OFF' : 'SND'; try { localStorage.setItem('bb-muted', muted ? '1' : '0'); } catch (er) {} });
+$('mute').addEventListener('click', e => { e.stopPropagation(); muted = !muted; setMuteIcon(); try { localStorage.setItem('bb-muted', muted ? '1' : '0'); } catch (er) {} });
 
 // ---------- game state ----------
 let S = null, state = 'title', last = 0, best = 0;
@@ -201,7 +222,7 @@ function newGame() {
   ZONE = 34;
   return {t: 0, score: 0, combo: 0, maxCombo: 0, good: 0, bad: 0, donuts: [], fx: [], spawnIn: 0.6,
     target: 'pink', sinceOrder: 0, orderT: 0, slow: 0, shake: 0, count: 3, flash: 0, lvl: 1, lvlFlash: 0, lives: 3, hurt: 0,
-    mult: 1, xmult: 1, chips: 0, shown: 0, bestHand: 0, chipPop: 0, multPop: 0, scorePop: 0, heat: 0, parts: [], streakX: 0,
+    mult: 1, xmult: 1, chips: 0, shown: 0, bestHand: 0, chipPop: 0, multPop: 0, scorePop: 0, heat: 0, parts: [], streakX: 0, zoom: 1,
     ghosts: [], clouds: [], ghostIn: 6, cloudIn: 8, glitch: 0, glitchIn: 7, dark: 0, darkIn: 9};
 }
 function pickTarget(prev) { const o = NORMAL.filter(k => k !== prev); return o[Math.floor(Math.random() * o.length)]; }
@@ -290,6 +311,8 @@ function update(dt) {
   if (L !== S.lvl) { S.lvl = L; S.lvlFlash = 1.2; beep(440, 0.08, 'square', 0.04); beep(660, 0.1, 'square', 0.04); }
   S.lvlFlash = Math.max(0, S.lvlFlash - dt); S.hurt = Math.max(0, S.hurt - dt);
   S.chipPop = Math.max(0, S.chipPop - dt); S.multPop = Math.max(0, S.multPop - dt); S.scorePop = Math.max(0, S.scorePop - dt); S.heat = Math.max(0, S.heat - dt * 0.12); S.streakX = Math.max(0, S.streakX - dt);
+  // long streaks shrink the play field (back to full size when the streak breaks)
+  const zt = S.combo > 5 ? Math.max(0.5, 1 - (S.combo - 5) * 0.035) : 1; S.zoom += (zt - S.zoom) * Math.min(1, dt * 4);
   S.shown += (S.score - S.shown) * Math.min(1, dt * 7); if (S.score - S.shown < 1) S.shown = S.score;
   const dif = D(S.lvl); ZONE = dif.zone;
   if (S.orderT >= dif.orderSec) newOrder();
@@ -376,6 +399,9 @@ function draw(now) {
   cx.save();
   if (S && S.shake > 0) cx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
   cx.fillStyle = '#111'; cx.fillRect(0, 0, W, H);
+  const Z = S ? S.zoom : 1, FX = W / 2, FY = 366;
+  cx.save();
+  if (Z < 0.995) { cx.fillStyle = '#050505'; cx.fillRect(0, 128, W, 476); cx.beginPath(); cx.rect(0, 128, W, 476); cx.clip(); cx.translate(FX, FY); cx.scale(Z, Z); cx.translate(-FX, -FY); }
   // lanes (the ramp), tinted with the ordered flavour so the target is easy to read
   for (let l = 0; l < 3; l++) {
     cx.fillStyle = l % 2 ? '#1C1C1C' : '#181818'; cx.fillRect(l * 120, 128, 120, 476);
@@ -403,9 +429,19 @@ function draw(now) {
     for (const c of S.clouds) { cx.fillStyle = 'rgba(225,225,225,0.55)'; for (const q of c.puffs) { cx.beginPath(); cx.arc(c.x + q.dx, c.y + q.dy, q.r, 0, 7); cx.fill(); } }
     if (S.slow > 0) { cx.fillStyle = 'rgba(53,208,232,0.08)'; cx.fillRect(0, 128, W, 476); }
     for (const q of S.parts) { cx.globalAlpha = Math.min(1, q.life * 2); cx.fillStyle = q.col; cx.fillRect(q.x - 2, q.y - 2, 4, 4); }
+    cx.globalAlpha = 1;
+  }
+  cx.restore();
+  if (S && Z < 0.995) {
+    const fw = W * Z, fh = 476 * Z, fx0 = FX - fw / 2, fy0 = FY - fh / 2;
+    cx.save(); cx.strokeStyle = '#FFD23F'; cx.lineWidth = 2; cx.shadowColor = '#FFD23F'; cx.shadowBlur = 12; cx.strokeRect(fx0, fy0, fw, fh); cx.restore();
+    cx.textAlign = 'center'; cx.font = '400 15px Anton, Impact, sans-serif'; cx.fillStyle = '#FFD23F';
+    cx.fillText(`STREAK ${S.combo} · FIELD ${Math.round(Z * 100)}%`, FX, Math.max(146, fy0 - 8));
+  }
+  if (S) {
     for (const f of S.fx) {
       const age = f.max - f.life, k = age < 0.12 ? 0.4 + (age / 0.12) * 0.9 : 1.3 - Math.min(0.3, (age - 0.12) * 1.5); // overshoot then settle
-      cx.save(); cx.translate(Math.min(W - 50, Math.max(50, f.x)), f.y); cx.rotate(f.rot * (f.big ? 1 : 0.4)); cx.scale(k * f.size, k * f.size);
+      cx.save(); cx.translate(Math.min(W - 50, Math.max(50, FX + (f.x - FX) * Z)), FY + (f.y - FY) * Z); cx.rotate(f.rot * (f.big ? 1 : 0.4)); cx.scale(k * f.size, k * f.size);
       cx.globalAlpha = Math.min(1, f.life * 2.5); cx.font = '400 22px Anton, Impact, sans-serif'; cx.textAlign = 'center';
       cx.lineWidth = 5; cx.strokeStyle = '#0B0B0B'; cx.strokeText(f.text, 0, 0); cx.fillStyle = f.col; cx.fillText(f.text, 0, 0);
       cx.restore();
@@ -514,7 +550,8 @@ $('wrap').addEventListener('pointerdown', e => {
   e.preventDefault();
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
   if (y < 128 && x >= 0 && x <= W) return;
-  hit(Math.max(0, Math.min(2, Math.floor(x / 120))));
+  const lx = W / 2 + (x - W / 2) / (S.zoom || 1);   // undo the shrink
+  hit(Math.max(0, Math.min(2, Math.floor(lx / 120))));
 });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
