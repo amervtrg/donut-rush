@@ -2,19 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Donut Rush">
 <title>Byte Bites: Donut Rush</title>
-<meta name="claude:search" content="A 90-second arcade score game: donuts slide down three ramp lanes and you tap the matching lane to grab the flavour on the order board, dodging burnt donuts. Red, white and black arcade look with a flame mascot, combo multiplier and a top-10 leaderboard. Similar to rhythm and catch games.">
+<meta name="claude:search" content="An endless arcade score game: donuts slide down three ramp lanes and you tap the matching lane to grab the flavour on the order board, dodging burnt donuts. Red, white and black arcade look with a flame mascot, Balatro-style chips × mult scoring, 3 lives, rising difficulty and a top-10 leaderboard. Similar to rhythm and catch games.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Jost:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--red:#F42723;--ink:#FFFFFF;--bg:#0B0B0B;--mute:#A8A8A8}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#3A0F0E 0%,#0B0B0B 65%)}
-#cab{position:relative;width:min(100vw,calc(100dvh*0.5625));height:min(100dvh,calc(100vw/0.5625));touch-action:none}
+#wrap{position:fixed;inset:0;touch-action:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#3A0F0E 0%,#0B0B0B 65%)}
+#cab{position:relative;width:min(100vw,calc(100vh*0.5625));height:min(100vh,calc(100vw/0.5625));touch-action:none}
+@supports (height:100dvh){#cab{width:min(100%,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*0.5625));height:min(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom),calc(100vw/0.5625))}}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:rgba(11,11,11,.9)}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:24px;overflow-y:auto;touch-action:pan-y;text-align:center;background:rgba(11,11,11,.9)}
 .ov[hidden]{display:none}
 h1{font:400 clamp(44px,13vw,64px)/1 Anton,sans-serif;margin:0;letter-spacing:.01em}
 h1 b{font-weight:400;color:var(--red)}
@@ -35,7 +41,10 @@ ol.lb li span:nth-child(2){flex:1;text-align:left;overflow:hidden;text-overflow:
 ol.lb li span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
 ol.lb li.me{background:#2a0b0a}
 .note{font-size:13px;color:var(--mute)}
-#mute{position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:0;padding:0;border-radius:22px;background:rgba(255,255,255,.08);font:600 13px Jost;z-index:2}
+@media (max-height:700px){.logo{width:84px;height:84px}.ov{gap:10px;padding:16px}.how{font-size:14px}h1{font-size:44px}}
+@media (max-height:700px){.logo{display:none}}
+.stats b{color:#fff}
+#mute{position:absolute;top:calc(73/640*100%);right:8px;width:44px;height:44px;min-height:0;padding:0;border-radius:22px;background:rgba(255,255,255,.08);font:600 13px Jost;z-index:2}
 </style>
 </head>
 <body>
@@ -46,12 +55,13 @@ ol.lb li.me{background:#2a0b0a}
   <div class="ov" id="title">
     <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="ByteVectors flame mascot"><circle cx="50" cy="50" r="50" fill="#F42723"/><path d="M60.4 6.9 L58.3 6.9 L56.0 7.6 L53.9 9.5 L52.7 9.9 L50.7 12.0 L48.1 16.0 L44.9 23.1 L42.2 28.0 L40.8 29.5 L38.2 29.2 L37.0 28.3 L36.6 27.4 L36.6 25.9 L38.6 20.3 L38.6 19.1 L38.3 18.6 L34.8 18.7 L32.4 19.6 L30.4 21.0 L27.4 24.5 L23.5 31.2 L19.3 41.1 L18.2 44.5 L17.0 54.2 L16.8 62.5 L17.8 69.6 L18.8 73.4 L19.8 76.0 L21.8 78.5 L26.8 82.1 L28.9 86.9 L30.7 88.9 L33.6 89.8 L37.6 89.7 L39.7 90.1 L45.5 93.3 L46.9 93.1 L50.5 91.1 L52.2 90.5 L54.5 90.4 L58.6 91.0 L61.6 91.0 L63.3 90.5 L64.3 90.5 L64.7 89.1 L65.6 88.6 L65.7 87.8 L66.8 86.1 L74.5 78.7 L76.4 76.4 L79.6 69.6 L81.8 61.8 L82.6 54.8 L82.9 48.9 L82.5 46.6 L83.0 45.4 L83.0 41.1 L81.7 29.2 L80.5 23.9 L79.5 22.1 L77.6 20.2 L76.1 19.5 L73.9 19.4 L73.2 20.4 L72.2 26.5 L70.8 31.5 L68.5 33.9 L67.0 34.5 L65.2 34.3 L63.3 33.3 L60.4 29.4 L59.9 26.4 L60.7 17.3 L61.9 10.3 L61.6 8.1 L61.2 7.3Z" fill="#fff"/><path d="M27.3 59.3 L28.8 58.7 L30.8 59.0 L32.6 60.1 L34.8 62.7 L36.3 66.3 L36.6 68.5 L36.4 71.1 L35.4 72.6 L33.9 73.1 L31.6 72.6 L30.5 71.6 L28.4 68.5 L25.5 66.1 L25.0 64.7 L25.3 62.2 L26.1 60.5Z M66.4 55.1 L67.6 56.5 L68.3 58.3 L68.1 60.9 L66.5 63.3 L60.4 66.7 L54.7 72.6 L53.2 73.6 L51.5 73.8 L50.6 73.5 L48.5 72.0 L47.3 70.2 L46.5 68.4 L46.1 66.8 L46.2 64.4 L47.8 60.4 L50.9 56.5 L54.7 54.1 L58.0 53.1 L61.8 53.2 L63.8 53.7Z" fill="#F42723"/></svg>
     <h1>BYTE <b>BITES</b></h1>
-    <div class="sub">DONUT RUSH · 90 SECONDS</div>
+    <div class="sub">DONUT RUSH · HOW FAR CAN YOU GO?</div>
     <ol class="how">
-      <li>Match the <b>order</b> on the red board.</li>
-      <li>Tap a <b>lane</b> (or A S D) when its donut hits the <b>gate</b>.</li>
-      <li><b>Burnt</b> donuts cost points. <b>Gold</b> is +50. <b>Coffee</b> slows time.</li>
-      <li>Keep a combo for up to <b>×5</b>. Last 10 seconds score double.</li>
+      <li>Tap the <b>lane</b> when the <b>ordered</b> donut hits the gate.</li>
+      <li>Each grab scores <b style="color:#35A7FF">CHIPS</b> × <b style="color:#F42723">MULT</b>. Every grab in a row adds <b>+1 MULT</b>.</li>
+      <li>Every 10 in a row: <b style="color:#FFD23F">×1.5</b>. <b style="color:#FFD23F">Gold</b> donut: <b style="color:#FFD23F">×2</b>. <b>Coffee</b>: +3 MULT and slow-mo.</li>
+      <li>A wrong grab resets your MULT. <b>3 lives</b>: burnt donuts and missed orders cost one.</li>
+      <li>It gets <b>harder every 5 seconds</b>. No timer, play till you drop.</li>
     </ol>
     <button id="play">PLAY</button>
     <button class="ghost" id="showLb">LEADERBOARD</button>
@@ -59,9 +69,9 @@ ol.lb li.me{background:#2a0b0a}
   </div>
 
   <div class="ov" id="over" hidden>
-    <div class="sub">TIME!</div>
+    <div class="sub" id="overTitle">OUT OF LIVES!</div>
     <div class="big" id="final">0</div>
-    <div class="note" id="stats"></div>
+    <div class="note stats" id="stats"></div>
     <form id="nameForm" style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%">
       <label for="name" class="note">Your name for the leaderboard</label>
       <input id="name" maxlength="12" autocomplete="off" required>
@@ -112,7 +122,8 @@ const LB = {
 };
 
 // ---------- canvas ----------
-const W = 360, H = 640, GATE = 552, ZONE = 34, LANE_X = [60, 180, 300];
+let ZONE = 34;
+const W = 360, H = 640, GATE = 552, LANE_X = [60, 180, 300];
 const cv = document.getElementById('c'), cx = cv.getContext('2d');
 function fit() { const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 3); cv.width = r.width * d; cv.height = r.height * d; cx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); }
 const ro = new ResizeObserver(fit); ro.observe(cv);
@@ -124,6 +135,7 @@ const FLAV = {
 };
 const NORMAL = Object.keys(FLAV);
 const $ = id => document.getElementById(id);
+const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
 // ---------- sound ----------
 let ac = null, muted = false;
@@ -139,53 +151,105 @@ function beep(f, d = 0.08, type = 'square', v = 0.05) {
     o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
   } catch (e) {}
 }
+function unlockAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
+window.addEventListener('pointerdown', unlockAudio, {passive: true});
+window.addEventListener('touchend', unlockAudio, {passive: true});
+const fmt = n => Math.floor(n).toLocaleString('en-US');
 $('mute').addEventListener('click', e => { e.stopPropagation(); muted = !muted; $('mute').textContent = muted ? 'OFF' : 'SND'; try { localStorage.setItem('bb-muted', muted ? '1' : '0'); } catch (er) {} });
 
 // ---------- game state ----------
 let S = null, state = 'title', last = 0, best = 0;
 try { best = +localStorage.getItem('bb-best') || 0; } catch (e) {}
+// difficulty steps up every 5 seconds, forever (speed etc. top out at level 20)
+const lvlOf = t => 1 + Math.floor(t / 5);
+const D = Lv => { const L = Math.min(Lv, 20); return {
+  speed: 165 + 24 * (L - 1),                    // px/s: 165 -> 573
+  every: Math.max(0.26, 0.92 - 0.04 * (L - 1)), // s between donuts
+  burnt: Math.min(0.4, 0.08 + 0.019 * (L - 1)), // chance of burnt
+  zone: Math.max(18, 34 - (L - 1)),             // gate window +/- px
+  orderSec: Math.max(4, 12 - 0.5 * (L - 1)),    // order changes by time
+  orderHits: L >= 12 ? 2 : L >= 6 ? 3 : 4,      // ... or after N grabs
+  decoys: Math.min(0.2, 0.02 * (L - 1)),        // donuts vary in speed
+  chips: 10 + 5 * (Lv - 1)                       // base chips per grab keep growing
+}; };
 function newGame() {
+  ZONE = 34;
   return {t: 0, score: 0, combo: 0, maxCombo: 0, good: 0, bad: 0, donuts: [], fx: [], spawnIn: 0.6,
-    target: 'pink', sinceOrder: 0, orderT: 0, slow: 0, shake: 0, count: 3, flash: 0};
+    target: 'pink', sinceOrder: 0, orderT: 0, slow: 0, shake: 0, count: 3, flash: 0, lvl: 1, lvlFlash: 0, lives: 3, hurt: 0,
+    mult: 1, xmult: 1, chips: 0, shown: 0, bestHand: 0, chipPop: 0, multPop: 0, scorePop: 0, heat: 0, parts: [], streakX: 0};
 }
 function pickTarget(prev) { const o = NORMAL.filter(k => k !== prev); return o[Math.floor(Math.random() * o.length)]; }
 function spawn() {
-  const p = Math.min(S.t / 90, 1), r = Math.random();
-  const burnt = 0.08 + 0.1 * p;
+  const r = Math.random(), d = D(S.lvl);
+  const burnt = d.burnt;
   let type;
   if (r < 0.03) type = 'gold';
-  else if (r < 0.06) type = 'coffee';
+  else if (r < 0.03 + Math.max(0.01, 0.03 - 0.002 * S.lvl)) type = 'coffee';
   else if (r < 0.06 + burnt) type = 'burnt';
   else if (r < 0.06 + burnt + 0.42) type = S.target;
   else type = NORMAL[Math.floor(Math.random() * 3)];
   const lanes = [0, 1, 2].filter(l => !S.donuts.some(d => d.lane === l && d.y < 210));
   if (!lanes.length) return;
-  S.donuts.push({lane: lanes[Math.floor(Math.random() * lanes.length)], y: 150, type, seed: Math.random() * 6});
+  S.donuts.push({lane: lanes[Math.floor(Math.random() * lanes.length)], y: 150, type, seed: Math.random() * 6, v: 1 + (Math.random() * 2 - 1) * d.decoys});
 }
-const mult = () => Math.min(5, 1 + Math.floor(S.combo / 5)) * (S.t >= 80 ? 2 : 1);
-function pop(text, x, y, col) { S.fx.push({text, x, y, col, life: 0.9}); }
+function pop(text, x, y, col, size = 1, big = false) { S.fx.push({text, x, y, col, size, big, life: big ? 1.1 : 0.9, max: big ? 1.1 : 0.9, rot: (Math.random() - 0.5) * 0.25}); }
+function breakCombo(x, y) {
+  if (S.combo >= 3 || S.mult > 1) pop('MULT RESET', x, y + 26, '#9A9A9A', 0.8);
+  S.combo = 0; S.mult = 1; S.xmult = 1; S.multPop = 0.25;
+}
+function burst(x, y, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 60 + Math.random() * 220; S.parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 0.5 + Math.random() * 0.4, col}); } }
+function scoreHand(x, chips, label, col) {
+  const total = Math.round(chips * S.mult * S.xmult);
+  S.score = Math.min(1e15, S.score + total); S.chips = chips;
+  S.bestHand = Math.max(S.bestHand, total);
+  S.chipPop = 0.35; S.multPop = 0.35; S.scorePop = 0.4;
+  const mag = Math.log10(Math.max(10, total));          // 1 .. 6+
+  S.heat = Math.min(1, Math.max(S.heat, (mag - 2.3) / 2.5));
+  const c = mag < 2.5 ? '#FFFFFF' : mag < 3.3 ? '#FFD23F' : mag < 4.2 ? '#FF9A2E' : '#FF4D3D';
+  pop('+' + fmt(total), x, GATE - 52, c, 1 + Math.min(1.4, (mag - 1) * 0.28), true);
+  if (label) pop(label, x, GATE - 92, col, 0.75);
+  burst(x, GATE, c, 8 + Math.min(24, Math.floor(mag * 4)));
+  S.shake = Math.max(S.shake, Math.min(0.35, (mag - 2.5) * 0.12));
+  // rising pitch with combo, like chips being counted
+  const st = Math.min(S.combo, 24); beep(440 * Math.pow(2, st / 12), 0.06, 'square', 0.04); setTimeout(() => beep(660 * Math.pow(2, st / 12), 0.07, 'triangle', 0.04), 60);
+}
 function hit(lane) {
   if (state !== 'play') return;
   let best = null;
   for (const d of S.donuts) if (d.lane === lane && Math.abs(d.y - GATE) <= ZONE && !d.done && (!best || Math.abs(d.y - GATE) < Math.abs(best.y - GATE))) best = d;
   const x = LANE_X[lane];
-  if (!best) { pop('MISS', x, GATE - 40, '#777'); beep(140, 0.05, 'sine', 0.03); return; }
+  if (!best) { pop('MISS', x, GATE - 40, '#777', 0.7); beep(140, 0.05, 'sine', 0.03); return; }
   best.done = true;
-  const perfect = Math.abs(best.y - GATE) <= 10;
+  const perfect = Math.abs(best.y - GATE) <= 10, base = D(S.lvl).chips;
   if (best.type === 'burnt') {
-    S.score = Math.max(0, S.score - 15); S.combo = 0; S.bad++; S.shake = 0.3; pop('BURNT −15', x, GATE - 40, '#FF8A3D'); beep(90, 0.25, 'sawtooth', 0.06);
+    S.bad++; S.shake = 0.3; pop('BURNT!', x, GATE - 40, '#FF8A3D'); beep(90, 0.25, 'sawtooth', 0.06);
+    breakCombo(x, GATE - 40); loseLife(x, GATE - 70);
   } else if (best.type === 'gold') {
-    const g = 50 * mult(); S.score += g; S.combo++; S.good++; pop('GOLD +' + g, x, GATE - 40, '#FFD23F'); beep(880, 0.12); beep(1320, 0.12);
+    S.combo++; S.good++; S.mult += 1; S.xmult *= 2;
+    scoreHand(x, base * 3 + 50, '×2 MULT', '#FFD23F'); beep(1320, 0.15, 'triangle', 0.05);
   } else if (best.type === 'coffee') {
-    S.slow = 3; S.score += 5; pop('SLOW TIME', x, GATE - 40, '#35D0E8'); beep(330, 0.3, 'triangle', 0.06);
+    S.slow = 3; S.mult += 3; S.multPop = 0.35; pop('+3 MULT', x, GATE - 40, '#F42723', 1.1); pop('SLOW-MO', x, GATE - 80, '#35D0E8', 0.75); beep(330, 0.3, 'triangle', 0.06);
   } else if (best.type === S.target) {
-    const g = (10 + (perfect ? 5 : 0)) * mult(); S.score += g; S.combo++; S.good++; S.sinceOrder++;
-    pop((perfect ? 'PERFECT +' : '+') + g, x, GATE - 40, perfect ? '#FFFFFF' : '#F42723'); beep(perfect ? 990 : 660, 0.07);
-    if (S.sinceOrder >= 4) newOrder();
+    S.combo++; S.good++; S.sinceOrder++; S.mult += perfect ? 2 : 1;
+    let label = perfect ? 'PERFECT +2 MULT' : '', col = '#FFFFFF';
+    if (S.combo % 10 === 0) { S.xmult *= 1.5; label = S.combo + ' IN A ROW! ×1.5'; col = '#FFD23F'; S.streakX = 1; }
+    scoreHand(x, base + (perfect ? 10 : 0), label, col);
+    if (S.sinceOrder >= D(S.lvl).orderHits) newOrder();
   } else {
-    S.score = Math.max(0, S.score - 5); S.combo = 0; S.bad++; pop('WRONG −5', x, GATE - 40, '#AAAAAA'); beep(160, 0.15, 'sawtooth', 0.05);
+    S.bad++; pop('WRONG', x, GATE - 40, '#AAAAAA'); beep(160, 0.15, 'sawtooth', 0.05); breakCombo(x, GATE - 40);
   }
   S.maxCombo = Math.max(S.maxCombo, S.combo);
+}
+function heart(x, y, full) {
+  cx.save(); cx.translate(x, y); cx.beginPath();
+  cx.moveTo(0, 5); cx.bezierCurveTo(-8, -1, -6, -8, 0, -4); cx.bezierCurveTo(6, -8, 8, -1, 0, 5); cx.closePath();
+  if (full) { cx.fillStyle = '#F42723'; cx.fill(); } else { cx.strokeStyle = '#555'; cx.lineWidth = 1.5; cx.stroke(); }
+  cx.restore();
+}
+function loseLife(x, y) {
+  S.lives--; S.hurt = 0.6; S.shake = 0.35;
+  pop(S.lives > 0 ? '−1 LIFE' : 'NO LIVES', x, y, '#FF4D4D'); beep(70, 0.35, 'sawtooth', 0.07);
+  if (S.lives <= 0) end();
 }
 function newOrder() { S.target = pickTarget(S.target); S.sinceOrder = 0; S.orderT = 0; S.flash = 0.6; beep(520, 0.06); beep(780, 0.08); }
 
@@ -193,18 +257,25 @@ function update(dt) {
   if (state === 'countdown') { S.count -= dt; if (S.count <= 0) { state = 'play'; beep(1046, 0.15); } return; }
   if (state !== 'play') return;
   S.t += dt; S.orderT += dt; S.flash = Math.max(0, S.flash - dt); S.shake = Math.max(0, S.shake - dt); S.slow = Math.max(0, S.slow - dt);
-  if (S.orderT >= 12) newOrder();
-  const p = Math.min(S.t / 90, 1), sp = (150 + 180 * p) * (S.slow > 0 ? 0.5 : 1);
+  const L = lvlOf(S.t);
+  if (L !== S.lvl) { S.lvl = L; S.lvlFlash = 1.2; beep(440, 0.08, 'square', 0.04); beep(660, 0.1, 'square', 0.04); }
+  S.lvlFlash = Math.max(0, S.lvlFlash - dt); S.hurt = Math.max(0, S.hurt - dt);
+  S.chipPop = Math.max(0, S.chipPop - dt); S.multPop = Math.max(0, S.multPop - dt); S.scorePop = Math.max(0, S.scorePop - dt); S.heat = Math.max(0, S.heat - dt * 0.12); S.streakX = Math.max(0, S.streakX - dt);
+  S.shown += (S.score - S.shown) * Math.min(1, dt * 7); if (S.score - S.shown < 1) S.shown = S.score;
+  const dif = D(S.lvl); ZONE = dif.zone;
+  if (S.orderT >= dif.orderSec) newOrder();
+  const sp = dif.speed * (S.slow > 0 ? 0.5 : 1);
   S.spawnIn -= dt * (S.slow > 0 ? 0.5 : 1);
-  if (S.spawnIn <= 0) { spawn(); S.spawnIn = 0.95 - 0.58 * p; }
+  if (S.spawnIn <= 0) { spawn(); S.spawnIn = dif.every; }
   for (const d of S.donuts) {
-    d.y += sp * dt;
-    if (!d.done && d.y > GATE + ZONE + 4 && !d.passed) { d.passed = true; if (d.type === S.target) { S.combo = 0; pop('MISSED ORDER', LANE_X[d.lane], GATE + 46, '#AAAAAA'); } }
+    d.y += sp * (d.v || 1) * dt;
+    if (!d.done && d.y > GATE + ZONE + 4 && !d.passed) { d.passed = true; if (d.type === S.target) { pop('MISSED ORDER', LANE_X[d.lane], GATE + 46, '#AAAAAA'); breakCombo(LANE_X[d.lane], GATE + 40); loseLife(LANE_X[d.lane], GATE + 16); if (state !== 'play') return; } }
   }
   S.donuts = S.donuts.filter(d => d.y < 680 && !d.done);
-  for (const f of S.fx) { f.life -= dt; f.y -= 40 * dt; }
+  for (const f of S.fx) { f.life -= dt; f.y -= (f.big ? 26 : 40) * dt; }
   S.fx = S.fx.filter(f => f.life > 0);
-  if (S.t >= 90) end();
+  for (const q of S.parts) { q.life -= dt; q.vy += 520 * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
+  S.parts = S.parts.filter(q => q.life > 0);
 }
 
 // ---------- drawing ----------
@@ -231,6 +302,33 @@ function donut(x, y, type, s = 1, seed = 0) {
   if (gold) { cx.strokeStyle = '#FFD23F'; cx.lineWidth = 2; cx.beginPath(); cx.ellipse(0, 0, 44, 30, 0, 0, 7); cx.stroke(); }
   cx.restore();
 }
+function drawBox(x, label, val, col, popT, tag) {
+  const w = 64, s = 1 + popT * 0.6;
+  cx.save(); cx.translate(x + w / 2, 34); cx.scale(s, s); if (popT > 0) cx.rotate(Math.sin(popT * 40) * 0.06);
+  cx.fillStyle = col; cx.beginPath(); cx.roundRect ? cx.roundRect(-w / 2, -24, w, 48, 8) : cx.rect(-w / 2, -24, w, 48); cx.fill();
+  cx.fillStyle = 'rgba(255,255,255,0.75)'; cx.font = '600 9px Jost, sans-serif'; cx.textAlign = 'center'; cx.fillText(label, 0, -12);
+  let fs = tag ? 20 : 24; cx.font = '400 ' + fs + 'px Anton, Impact, sans-serif'; while (cx.measureText(val).width > w - 8 && fs > 11) { fs--; cx.font = '400 ' + fs + 'px Anton, Impact, sans-serif'; }
+  cx.fillStyle = '#FFFFFF'; cx.fillText(val, 0, tag ? 8 : 16);
+  if (tag) { cx.fillStyle = '#FFD23F'; cx.font = '400 12px Anton, Impact, sans-serif'; cx.fillText(tag, 0, 20); }
+  cx.restore();
+}
+function drawScore(now) {
+  const txt = fmt(S ? S.shown : 0), heat = S ? S.heat : 0, p = S ? S.scorePop : 0;
+  let fs = 30; cx.font = '400 ' + fs + 'px Anton, Impact, sans-serif'; while (cx.measureText(txt).width > 168 && fs > 14) { fs--; cx.font = '400 ' + fs + 'px Anton, Impact, sans-serif'; }
+  const w = cx.measureText(txt).width;
+  if (heat > 0.02) { // Balatro-style burning score
+    for (let i = 0; i < 14; i++) {
+      const fx = 14 + (i + 0.5) * w / 14, ph = now / 90 + i * 1.7, hgt = (10 + 16 * heat) * (0.6 + 0.4 * Math.sin(ph));
+      const g = cx.createLinearGradient(0, 52, 0, 52 - fs - hgt);
+      g.addColorStop(0, 'rgba(255,60,20,' + (0.9 * heat) + ')'); g.addColorStop(0.6, 'rgba(255,170,40,' + (0.6 * heat) + ')'); g.addColorStop(1, 'rgba(255,230,120,0)');
+      cx.fillStyle = g; cx.beginPath(); cx.ellipse(fx, 52 - fs * 0.45, w / 14 * 0.9, (fs + hgt) * 0.55, Math.sin(ph) * 0.15, 0, 7); cx.fill();
+    }
+  }
+  cx.save(); cx.translate(14, 52); const s = 1 + p * 0.35; cx.scale(s, s);
+  if (p > 0) cx.translate((Math.random() - 0.5) * 3 * p * 4, (Math.random() - 0.5) * 3 * p * 4);
+  cx.textAlign = 'left'; cx.fillStyle = heat > 0.5 ? '#FFF3D6' : '#FFFFFF'; cx.fillText(txt, 0, 0);
+  cx.restore();
+}
 function draw(now) {
   cx.clearRect(0, 0, W, H);
   cx.save();
@@ -248,7 +346,14 @@ function draw(now) {
   if (S) {
     for (const d of S.donuts) donut(LANE_X[d.lane], d.y, d.type, 1, d.seed);
     if (S.slow > 0) { cx.fillStyle = 'rgba(53,208,232,0.08)'; cx.fillRect(0, 128, W, 476); }
-    for (const f of S.fx) { cx.globalAlpha = Math.min(1, f.life * 2); cx.fillStyle = f.col; cx.font = '400 22px Anton, Impact, sans-serif'; cx.textAlign = 'center'; cx.fillText(f.text, f.x, f.y); }
+    for (const q of S.parts) { cx.globalAlpha = Math.min(1, q.life * 2); cx.fillStyle = q.col; cx.fillRect(q.x - 2, q.y - 2, 4, 4); }
+    for (const f of S.fx) {
+      const age = f.max - f.life, k = age < 0.12 ? 0.4 + (age / 0.12) * 0.9 : 1.3 - Math.min(0.3, (age - 0.12) * 1.5); // overshoot then settle
+      cx.save(); cx.translate(Math.min(W - 50, Math.max(50, f.x)), f.y); cx.rotate(f.rot * (f.big ? 1 : 0.4)); cx.scale(k * f.size, k * f.size);
+      cx.globalAlpha = Math.min(1, f.life * 2.5); cx.font = '400 22px Anton, Impact, sans-serif'; cx.textAlign = 'center';
+      cx.lineWidth = 5; cx.strokeStyle = '#0B0B0B'; cx.strokeText(f.text, 0, 0); cx.fillStyle = f.col; cx.fillText(f.text, 0, 0);
+      cx.restore();
+    }
     cx.globalAlpha = 1;
   }
   // order marquee
@@ -258,19 +363,28 @@ function draw(now) {
   donut(52, 104, tg, 0.42);
   cx.fillStyle = '#FFFFFF'; if (S && S.flash > 0 && Math.floor(S.flash * 10) % 2) cx.fillStyle = '#F42723';
   cx.font = '400 30px Anton, Impact, sans-serif'; cx.fillText(FLAV[tg].name, 80, 108);
-  if (S && S.t >= 80 && state === 'play') { cx.textAlign = 'right'; cx.font = '400 18px Anton, Impact, sans-serif'; cx.fillStyle = '#0B0B0B'; cx.fillText('FINAL RUSH ×2', W - 12, 104); }
+  cx.textAlign = 'right'; cx.fillStyle = '#0B0B0B'; cx.font = '600 10px Jost, sans-serif'; cx.fillText('LEVEL', W - 62, 84);
+  cx.font = '400 28px Anton, Impact, sans-serif'; cx.fillText(S ? S.lvl : 1, W - 62, 112);
   // HUD
   cx.fillStyle = '#0B0B0B'; cx.fillRect(0, 0, W, 64);
   cx.textAlign = 'left'; cx.fillStyle = '#A8A8A8'; cx.font = '600 10px Jost, sans-serif'; cx.fillText('SCORE', 14, 20);
-  cx.fillStyle = '#FFFFFF'; cx.font = '400 28px Anton, Impact, sans-serif'; cx.fillText(S ? S.score : 0, 14, 52);
-  const tl = S ? Math.max(0, Math.ceil(90 - S.t)) : 90;
-  cx.textAlign = 'center'; cx.fillStyle = tl <= 10 ? '#F42723' : '#FFFFFF'; cx.font = '400 38px Anton, Impact, sans-serif'; cx.fillText(tl, W / 2, 50);
-  cx.textAlign = 'right'; cx.fillStyle = '#A8A8A8'; cx.font = '600 10px Jost, sans-serif'; cx.fillText('COMBO', W - 60, 20);
-  cx.fillStyle = '#F42723'; cx.font = '400 28px Anton, Impact, sans-serif'; cx.fillText('×' + (S ? mult() : 1), W - 60, 52);
+  drawScore(now);
+  drawBox(196, 'CHIPS', S ? fmt(S.chips) : '0', '#1E88E5', S ? S.chipPop : 0);
+  cx.textAlign = 'center'; cx.fillStyle = '#F42723'; cx.font = '400 22px Anton, Impact, sans-serif'; cx.fillText('×', 278, 42);
+  drawBox(290, 'MULT', S ? fmt(S.mult) : '1', '#E53935', S ? S.multPop : 0, S && S.xmult > 1 ? '×' + (Math.round(S.xmult * 100) / 100) : '');
+  const lives = S ? S.lives : 3;
+  for (let i = 0; i < 3; i++) heart(62 + i * 17, 16, i < lives);
+  if (S && S.hurt > 0) { cx.fillStyle = 'rgba(255,40,40,' + (S.hurt * 0.4).toFixed(2) + ')'; cx.fillRect(0, 0, W, H); }
+  if (S && S.lvlFlash > 0 && state === 'play') {
+    cx.globalAlpha = Math.min(1, S.lvlFlash * 1.5);
+    cx.fillStyle = '#F42723'; cx.fillRect(0, 300, W, 64);
+    cx.fillStyle = '#FFFFFF'; cx.font = '400 40px Anton, Impact, sans-serif'; cx.fillText('LEVEL ' + S.lvl, W / 2, 346);
+    cx.globalAlpha = 1;
+  }
   // lane buttons
   cx.fillStyle = '#0B0B0B'; cx.fillRect(0, 604, W, 36);
   cx.font = '600 12px Jost, sans-serif'; cx.fillStyle = '#A8A8A8'; cx.textAlign = 'center';
-  ['A · TAP', 'S · TAP', 'D · TAP'].forEach((t, i) => cx.fillText(t, LANE_X[i], 627));
+  (TOUCH ? ['TAP', 'TAP', 'TAP'] : ['A', 'S', 'D']).forEach((t, i) => cx.fillText(t, LANE_X[i], 627));
   if (state === 'countdown') { cx.fillStyle = 'rgba(0,0,0,0.5)'; cx.fillRect(0, 128, W, 476); cx.fillStyle = '#FFFFFF'; cx.font = '400 110px Anton, Impact, sans-serif'; cx.textAlign = 'center'; cx.fillText(Math.ceil(S.count), W / 2, 400); }
   cx.restore();
 }
@@ -285,10 +399,10 @@ requestAnimationFrame(loop);
 function show(id) { for (const o of ['title', 'over', 'lbv']) $(o).hidden = o !== id; }
 function start() { S = newGame(); S.target = pickTarget(''); state = 'countdown'; show(null); beep(520, 0.1); }
 function end() {
-  state = 'over';
+  state = 'over'; S.score = Math.floor(S.score);
   if (S.score > best) { best = S.score; try { localStorage.setItem('bb-best', best); } catch (e) {} }
-  $('final').textContent = S.score;
-  $('stats').textContent = `Best combo ${S.maxCombo} · ${S.good} good grabs · personal best ${best}`;
+  $('final').textContent = fmt(S.score);
+  $('stats').innerHTML = `Reached <b>level ${S.lvl}</b> · best streak <b>${S.maxCombo}</b><br>Best single grab <b>${fmt(S.bestHand)}</b> · personal best <b>${fmt(best)}</b>`;
   $('nameForm').hidden = false; $('submit').disabled = false; $('submit').textContent = 'SAVE SCORE';
   try { $('name').value = localStorage.getItem('bb-name') || ''; } catch (e) {}
   show('over'); beep(392, 0.2, 'triangle', 0.06); beep(262, 0.4, 'triangle', 0.06);
@@ -304,7 +418,7 @@ async function showLb(meName, meScore) {
     rows.forEach((r, i) => {
       const li = document.createElement('li');
       if (!marked && r.name === meName && r.score === meScore) { li.className = 'me'; marked = true; }
-      for (const t of [i + 1, String(r.name), String(r.score)]) { const s = document.createElement('span'); s.textContent = t; li.appendChild(s); }
+      for (const t of [i + 1, String(r.name), fmt(r.score)]) { const s = document.createElement('span'); s.textContent = t; li.appendChild(s); }
       list.appendChild(li);
     });
   } catch (e) { list.textContent = 'Could not reach the leaderboard. Check your connection.'; }
@@ -324,11 +438,15 @@ $('nameForm').addEventListener('submit', async e => {
   catch (er) { $('submit').disabled = false; $('submit').textContent = 'TRY AGAIN'; $('stats').textContent = 'Could not save. Check your connection and try again.'; }
 });
 // input: tap a lane, or keys
-cv.addEventListener('pointerdown', e => {
+$('wrap').addEventListener('pointerdown', e => {
+  if (state !== 'play' || e.target.closest('button, input, .ov')) return;
+  e.preventDefault();
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
-  if (y < 128) return;
-  hit(Math.min(2, Math.floor(x / 120)));
+  if (y < 128 && x >= 0 && x <= W) return;
+  hit(Math.max(0, Math.min(2, Math.floor(x / 120))));
 });
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
 const KEYS = {a: 0, s: 1, d: 2, j: 0, k: 1, l: 2, '1': 0, '2': 1, '3': 2, arrowleft: 0, arrowdown: 1, arrowright: 2};
 window.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
