@@ -223,6 +223,31 @@ const easeInOut = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 const grain = (() => { const g = document.createElement('canvas'); g.width = g.height = 96; const gx = g.getContext('2d'), im = gx.createImageData(96, 96);
   for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } gx.putImageData(im, 0, 0); return g; })();
 let grainPat = null;
+// ---- fire + fog sprites (drawn once, reused every frame) ----
+function radialSprite(size, stops) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), r = size / 2;
+  const gr = g.createRadialGradient(r, r, 0, r, r, r); for (const [o, col] of stops) gr.addColorStop(o, col);
+  g.fillStyle = gr; g.fillRect(0, 0, size, size); return c;
+}
+const FIRE = [
+  radialSprite(64, [[0, 'rgba(255,255,235,1)'], [0.25, 'rgba(255,236,140,0.9)'], [0.6, 'rgba(255,170,40,0.35)'], [1, 'rgba(255,120,0,0)']]),   // hot core
+  radialSprite(64, [[0, 'rgba(255,190,60,0.95)'], [0.4, 'rgba(255,110,20,0.6)'], [1, 'rgba(230,40,0,0)']]),                                   // body
+  radialSprite(64, [[0, 'rgba(220,50,10,0.7)'], [0.5, 'rgba(150,20,5,0.3)'], [1, 'rgba(80,0,0,0)']]),                                          // tip
+];
+const SMOKE = radialSprite(64, [[0, 'rgba(60,50,45,0.35)'], [1, 'rgba(40,35,30,0)']]);
+// fluffy fog puffs: many soft blobs piled inside a circle (3 variants)
+const FOG = [0, 1, 2].map(v => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  for (let i = 0; i < 26; i++) {
+    const a = hj(v * 50 + i, 1) * 6.283, d = Math.sqrt(hj(v * 50 + i, 2)) * 34, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d * 0.8, r = 16 + hj(v * 50 + i, 3) * 22;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  }
+  return c;
+});
+const FOG_SHADE = FOG.map(f => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.drawImage(f, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#5A5F66'; g.fillRect(0, 0, 128, 128); return c; });
+let fireAcc = 0;
 const $ = id => document.getElementById(id);
 const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
@@ -271,7 +296,7 @@ function newGame() {
   return {t: 0, score: 0, combo: 0, maxCombo: 0, good: 0, bad: 0, donuts: [], fx: [], spawnIn: 0.6,
     target: 'pink', sinceOrder: 0, orderT: 0, slow: 0, shake: 0, count: 3, flash: 0, lvl: 1, lvlFlash: 0, lives: 3, hurt: 0,
     mult: 1, xmult: 1, chips: 0, shown: 0, bestHand: 0, chipPop: 0, multPop: 0, scorePop: 0, heat: 0, parts: [], streakX: 0, zoom: 1,
-    flyers: [], introT: 0, ghosts: [], clouds: [], ghostIn: 6, cloudIn: 8, glitch: 0, glitchIn: 7, dark: 0, darkIn: 9};
+    flyers: [], fire: [], scoreW: 60, scoreFs: 30, introT: 0, ghosts: [], clouds: [], ghostIn: 6, cloudIn: 8, glitch: 0, glitchIn: 7, dark: 0, darkIn: 9};
 }
 function pickTarget(prev) { const o = NORMAL.filter(k => k !== prev); return o[Math.floor(Math.random() * o.length)]; }
 function spawn() {
@@ -374,13 +399,13 @@ function update(dt) {
   // ---- distractions ----
   const tl = S.slow > 0 ? 0.5 : 1;
   if (S.lvl >= 3 && (S.ghostIn -= dt) <= 0) { const l = Math.random() < 0.5; S.ghosts.push({x: l ? -60 : W + 60, y: 220 + Math.random() * 260, vx: (l ? 1 : -1) * (60 + Math.random() * 50), ph: Math.random() * 6, s: 0.55 + Math.random() * 0.35}); S.ghostIn = Math.max(2.5, 8 - S.lvl * 0.25) + Math.random() * 3; }
-  if (S.lvl >= 6 && (S.cloudIn -= dt) <= 0) { const l = Math.random() < 0.5; S.clouds.push({x: l ? -110 : W + 110, y: 300 + Math.random() * 200, vx: (l ? 1 : -1) * (35 + Math.random() * 35), puffs: Array.from({length: 6}, (_, i) => ({dx: (i - 2.5) * 26 + Math.random() * 10, dy: (Math.random() - 0.5) * 24, r: 26 + Math.random() * 18}))}); S.cloudIn = Math.max(3, 10 - S.lvl * 0.3) + Math.random() * 3; }
+  if (S.lvl >= 6 && (S.cloudIn -= dt) <= 0) { const l = Math.random() < 0.5; S.clouds.push({x: l ? -140 : W + 140, y: 290 + Math.random() * 210, vx: (l ? 1 : -1) * (30 + Math.random() * 30), t: 0, puffs: Array.from({length: 9}, (_, i) => ({dx: (i - 4) * 22 + (Math.random() - 0.5) * 14, dy: (Math.random() - 0.5) * 34 - Math.cos((i - 4) / 4 * 1.5) * 10, r: 44 + Math.random() * 30, v: i % 3, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.5, ph: Math.random() * 6}))}); S.cloudIn = Math.max(3, 10 - S.lvl * 0.3) + Math.random() * 3; }
   if (S.lvl >= 10 && (S.glitchIn -= dt) <= 0) { S.glitch = 0.45; S.glitchIn = 5 + Math.random() * 5; beep(1800, 0.04, 'square', 0.02); }
   if (S.lvl >= 12 && (S.darkIn -= dt) <= 0) { S.dark = 0.5; S.darkIn = 6 + Math.random() * 6; }
   S.glitch = Math.max(0, S.glitch - dt); S.dark = Math.max(0, S.dark - dt);
   for (const g of S.ghosts) { g.x += g.vx * dt * tl; g.ph += dt * 3; }
   S.ghosts = S.ghosts.filter(g => g.x > -90 && g.x < W + 90);
-  for (const c of S.clouds) c.x += c.vx * dt * tl;
+  for (const c of S.clouds) { c.x += c.vx * dt * tl; c.t += dt; for (const q of c.puffs) { q.rot += q.vr * dt; q.ph += dt; } }
   S.clouds = S.clouds.filter(c => c.x > -160 && c.x < W + 160);
   for (const d of S.donuts) {
     d.y += sp * (d.v || 1) * dt; d.age = (d.age || 0) + dt;
@@ -389,6 +414,13 @@ function update(dt) {
     if (!d.done && d.y - DR > GATE + ZONE && !d.passed) { d.passed = true; if (d.type === S.target) { pop('MISSED ORDER', LANE_X[d.lane], GATE + 46, '#AAAAAA'); breakCombo(LANE_X[d.lane], GATE + 40); loseLife(LANE_X[d.lane], GATE + 16); if (state !== 'play') return; } }
   }
   S.donuts = S.donuts.filter(d => d.y < 680 && !d.done);
+  // score fire particles
+  if (S.heat > 0.04) { fireAcc += dt * (40 + 160 * S.heat);
+    while (fireAcc >= 1) { fireAcc--; const ember = Math.random() < 0.12, life = ember ? 0.7 + Math.random() * 0.6 : 0.3 + Math.random() * 0.4;
+      S.fire.push({x: 14 + Math.random() * S.scoreW, y: 52 - S.scoreFs * (0.55 + Math.random() * 0.3), vx: (Math.random() - 0.5) * (ember ? 60 : 22), vy: -(ember ? 120 : 45 + Math.random() * 70) * (0.7 + S.heat * 0.6),
+        life, max: life, size: ember ? 2.2 : (6 + Math.random() * 8) * (0.5 + S.heat * 0.6), ember, ph: Math.random() * 6}); } }
+  for (const p of S.fire) { p.life -= dt; p.ph += dt * 12; p.x += (p.vx + Math.sin(p.ph) * 14) * dt; p.y += p.vy * dt; p.vy *= 1 - dt * 0.6; }
+  S.fire = S.fire.filter(p => p.life > 0); if (S.fire.length > 400) S.fire.splice(0, S.fire.length - 400);
   for (const f of S.flyers) f.t += dt;
   S.flyers = S.flyers.filter(f => f.t < 0.5);
   S.introT = Math.max(0, S.introT - dt);
@@ -440,17 +472,25 @@ function drawScore(now) {
   const txt = fmt(S ? S.shown : 0), heat = S ? S.heat : 0, p = S ? S.scorePop : 0;
   let fs = 30; cx.font = '400 ' + fs + 'px Anton, Impact, sans-serif'; while (cx.measureText(txt).width > 168 && fs > 14) { fs--; cx.font = '400 ' + fs + 'px Anton, Impact, sans-serif'; }
   const w = cx.measureText(txt).width;
-  if (heat > 0.02) { // Balatro-style burning score
-    for (let i = 0; i < 14; i++) {
-      const fx = 14 + (i + 0.5) * w / 14, ph = now / 90 + i * 1.7, hgt = (10 + 16 * heat) * (0.6 + 0.4 * Math.sin(ph));
-      const g = cx.createLinearGradient(0, 52, 0, 52 - fs - hgt);
-      g.addColorStop(0, 'rgba(255,60,20,' + (0.9 * heat) + ')'); g.addColorStop(0.6, 'rgba(255,170,40,' + (0.6 * heat) + ')'); g.addColorStop(1, 'rgba(255,230,120,0)');
-      cx.fillStyle = g; cx.beginPath(); cx.ellipse(fx, 52 - fs * 0.45, w / 14 * 0.9, (fs + hgt) * 0.55, Math.sin(ph) * 0.15, 0, 7); cx.fill();
+  if (S) { S.scoreW = w; S.scoreFs = fs; }
+  if (S && (heat > 0.02 || S.fire.length)) { // Balatro-style burning score: additive flame particles
+    cx.save(); cx.globalCompositeOperation = 'lighter';
+    const gl = cx.createRadialGradient(14 + w / 2, 52 - fs * 0.35, 0, 14 + w / 2, 52 - fs * 0.35, w * 0.7 + 20);   // heat glow
+    gl.addColorStop(0, `rgba(255,110,30,${0.18 * heat})`); gl.addColorStop(1, 'rgba(255,60,0,0)'); cx.fillStyle = gl; cx.fillRect(0, 0, 230, 64);
+    for (const q of S.fire) {
+      const t = 1 - q.life / q.max;
+      if (q.ember) { cx.globalAlpha = 1 - t; cx.fillStyle = t < 0.5 ? '#FFE27A' : '#FF7A2E'; cx.fillRect(q.x - 1, q.y - 1, q.size, q.size); continue; }
+      const spr = t < 0.3 ? FIRE[0] : t < 0.65 ? FIRE[1] : FIRE[2], sz = q.size * (t < 0.3 ? 0.8 + t : 1.1 - (t - 0.3) * 0.9);
+      cx.globalAlpha = Math.min(0.8, (1 - t) * 1.3); cx.drawImage(spr, q.x - sz, q.y - sz * 1.25, sz * 2, sz * 2.5);
     }
+    cx.globalCompositeOperation = 'source-over';
+    for (const q of S.fire) { const t = 1 - q.life / q.max; if (!q.ember && t > 0.7) { cx.globalAlpha = (1 - t) * 1.5; const sz = q.size * 1.4; cx.drawImage(SMOKE, q.x - sz, q.y - sz - 6, sz * 2, sz * 2); } }
+    cx.restore();
   }
   cx.save(); cx.translate(14, 52); const s = 1 + p * 0.35; cx.scale(s, s);
   if (p > 0) cx.translate((Math.random() - 0.5) * 3 * p * 4, (Math.random() - 0.5) * 3 * p * 4);
-  cx.textAlign = 'left'; cx.fillStyle = heat > 0.5 ? '#FFF3D6' : '#FFFFFF'; cx.fillText(txt, 0, 0);
+  cx.textAlign = 'left'; if (heat > 0.02) { cx.lineWidth = 5; cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(40,8,0,0.85)'; cx.strokeText(txt, 0, 0); }
+  cx.fillStyle = heat > 0.5 ? '#FFF3D6' : '#FFFFFF'; cx.fillText(txt, 0, 0);
   cx.restore();
 }
 function draw(now) {
@@ -489,7 +529,14 @@ function draw(now) {
       cx.save(); cx.globalAlpha = 0.6; cx.translate(g.x, g.y + Math.sin(g.ph) * 12); cx.scale(g.s * (g.vx < 0 ? -1 : 1), g.s); cx.translate(-50, -50); cx.rotate(Math.sin(g.ph * 0.7) * 0.08);
       cx.fillStyle = '#FFFFFF'; cx.fill(GHOST); cx.fillStyle = '#F42723'; cx.fill(GHOST_EYES); cx.restore();
     }
-    for (const c of S.clouds) { cx.fillStyle = 'rgba(225,225,225,0.55)'; for (const q of c.puffs) { cx.beginPath(); cx.arc(c.x + q.dx, c.y + q.dy, q.r, 0, 7); cx.fill(); } }
+    for (const c of S.clouds) {   // soft volumetric fog: shadow pass, then lit puffs that slowly churn
+      const fadeIn = Math.min(1, c.t / 0.6);
+      for (const pass of [0, 1]) for (const q of c.puffs) {
+        const r = q.r * (1 + Math.sin(q.ph * 0.8) * 0.08), x = c.x + q.dx + Math.sin(q.ph * 0.6) * 4, y = c.y + q.dy + (pass ? 0 : 10);
+        cx.save(); cx.translate(x, y); cx.rotate(q.rot); cx.globalAlpha = fadeIn * (pass ? 0.85 : 0.35);
+        cx.drawImage((pass ? FOG : FOG_SHADE)[q.v], -r, -r, r * 2, r * 2); cx.restore();
+      }
+    }
     if (S.slow > 0) { cx.fillStyle = 'rgba(53,208,232,0.08)'; cx.fillRect(0, 128, W, 476); }
     for (const q of S.parts) { cx.globalAlpha = Math.min(1, q.life * 2); cx.fillStyle = q.col; cx.fillRect(q.x - 2, q.y - 2, 4, 4); }
     cx.globalAlpha = 1;
