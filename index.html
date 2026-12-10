@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Donut Rush">
 <title>Byte Bites: Donut Rush</title>
-<meta name="claude:search" content="An endless arcade score game: donuts slide down three ramp lanes and you tap the matching lane to grab the flavour on the order board, dodging burnt donuts. Red, white and black arcade look with a flame mascot, Balatro-style chips × mult scoring, 3 lives, rising difficulty and a top-10 leaderboard. Similar to rhythm and catch games.">
+<meta name="claude:search" content="An endless arcade score game: donuts slide down three ramp lanes and you tap the matching lane to grab the flavour on the order board, dodging burnt donuts. Red, white and black arcade look with a flame mascot, Balatro-style chips × mult scoring, 3 lives, rising difficulty and a top-20 leaderboard. Similar to rhythm and catch games.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Jost:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--red:#F42723;--ink:#FFFFFF;--bg:#0B0B0B;--mute:#A8A8A8}
@@ -112,7 +112,7 @@ ol.lb li.me{background:#2a0b0a}
     <div class="note">Harder every 5 sec · long streaks shrink the field<span id="keysHint"><br>Keys: A S D or ← ↑ →</span></div>
     <button id="play">PLAY</button>
     <button class="ghost" id="showLb">LEADERBOARD</button>
-    <div class="note">A ByteVectors game</div>
+    <div class="note">A minigame by ByteVectors fan</div>
   </div>
 
   <div class="ov" id="over" hidden>
@@ -138,7 +138,7 @@ ol.lb li.me{background:#2a0b0a}
   </div>
 
   <div class="ov" id="lbv" hidden>
-    <h2>TOP <span style="color:var(--red)">10</span></h2>
+    <h2>TOP <span style="color:var(--red)">20</span></h2>
     <div class="note" id="lbWhere"></div>
     <ol class="lb" id="lbList"></ol>
     <button id="lbPlay">PLAY</button>
@@ -157,15 +157,28 @@ const online = !!(SUPABASE_URL && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.starts
 const hdr = {apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json'};
 if (!SUPABASE_ANON_KEY.startsWith('sb_')) hdr.Authorization = 'Bearer ' + SUPABASE_ANON_KEY;
 const LKEY = 'bytebites-donut-rush-scores';
-const loadLocal = () => { try { return JSON.parse(localStorage.getItem(LKEY)) || []; } catch (e) { return []; } };
+const LB_SIZE = 20;   // how many players the leaderboard shows
+const cleanName = n => String(n || '').trim().toUpperCase();
+// one spot per player: keep each name's best score and add up their games
+const mergeByName = rows => {
+  const m = new Map();
+  for (const r of rows || []) {
+    const k = cleanName(r.name); if (!k) continue;
+    const p = m.get(k), plays = r.plays || 1;
+    if (!p) m.set(k, {name: k, score: +r.score || 0, plays});
+    else { p.score = Math.max(p.score, +r.score || 0); p.plays += plays; }
+  }
+  return [...m.values()].sort((a, b) => b.score - a.score);
+};
+const loadLocal = () => { try { return mergeByName(JSON.parse(localStorage.getItem(LKEY))); } catch (e) { return []; } };
 const LB = {
   async top() {
     if (online) {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?select=name,score,plays&order=score.desc,updated_at.asc&limit=10`, {headers: hdr});
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?select=name,score,plays&order=score.desc,updated_at.asc&limit=200`, {headers: hdr});
       if (!r.ok) throw new Error('lb ' + r.status);
-      return r.json();
+      return mergeByName(await r.json()).slice(0, LB_SIZE);
     }
-    return loadLocal().sort((a, b) => b.score - a.score).slice(0, 10);
+    return loadLocal().slice(0, LB_SIZE);
   },
   // one row per name: keeps the best score and counts games
   async add(name, score) {
@@ -685,7 +698,7 @@ async function showLb(meName, meScore) {
     let marked = false;
     rows.forEach((r, i) => {
       const li = document.createElement('li');
-      if (!marked && r.name === meName && r.score === meScore) { li.className = 'me'; marked = true; }
+      if (!marked && meName && r.name === meName) { li.className = 'me'; marked = true; }
       const a = document.createElement('span'); a.textContent = i + 1;
       const b = document.createElement('span'); b.textContent = String(r.name);
       const g = document.createElement('small'); g.textContent = (r.plays || 1) + ((r.plays || 1) === 1 ? ' game' : ' games'); b.appendChild(g);
